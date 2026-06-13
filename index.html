@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phishing Awareness Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B1E33;
+    --panel:#16314F;
+    --panel-soft:#1E3D60;
+    --cyan:#4FD1C5;
+    --coral:#FF6B6B;
+    --sand:#F4E9D8;
+    --muted:#8FA3BF;
+    --border:rgba(143,163,191,0.18);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--sand);
+    font-family:'Inter',sans-serif;
+    line-height:1.6;
+  }
+  h1,h2,h3,h4{
+    font-family:'Space Grotesk',sans-serif;
+    margin:0 0 .5em 0;
+    letter-spacing:-0.01em;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  a{color:var(--cyan);}
+
+  /* Layout */
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px;}
+  section{padding:64px 0;border-bottom:1px solid var(--border);}
+  section:last-child{border-bottom:none;}
+
+  /* Top nav */
+  .topnav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(11,30,51,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .topnav .wrap{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 24px;
+  }
+  .brand{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.05rem;display:flex;align-items:center;gap:8px;}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 4px rgba(255,107,107,0.18);}
+  .topnav nav{display:flex;gap:18px;flex-wrap:wrap;}
+  .topnav nav a{
+    color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:600;
+    padding:6px 0;border-bottom:2px solid transparent;transition:.2s;
+  }
+  .topnav nav a:hover{color:var(--cyan);border-bottom-color:var(--cyan);}
+
+  /* Hero */
+  .hero{padding:90px 0 64px;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    color:var(--coral);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;
+    display:inline-flex;align-items:center;gap:10px;margin-bottom:18px;
+  }
+  .eyebrow::before{content:"";display:block;width:28px;height:1px;background:var(--coral);}
+  .hero h1{font-size:clamp(2.1rem,5vw,3.4rem);font-weight:700;max-width:14ch;}
+  .hero p.lead{color:var(--muted);font-size:1.1rem;max-width:55ch;margin-top:18px;}
+  .hero-stats{display:flex;gap:32px;margin-top:40px;flex-wrap:wrap;}
+  .hero-stats div{border-left:2px solid var(--cyan);padding-left:14px;}
+  .hero-stats .num{font-family:'Space Grotesk',sans-serif;font-size:1.8rem;font-weight:700;color:var(--cyan);}
+  .hero-stats .lbl{color:var(--muted);font-size:.85rem;}
+
+  /* Section headers */
+  .section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:32px;}
+  .section-head .num{
+    font-family:'JetBrains Mono',monospace;color:var(--coral);font-size:.95rem;
+    border:1px solid var(--coral);border-radius:6px;padding:2px 8px;
+  }
+  .section-head h2{font-size:1.7rem;}
+  .section-sub{color:var(--muted);max-width:65ch;margin-bottom:32px;}
+
+  /* Cards / grid */
+  .grid{display:grid;gap:18px;}
+  .grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));}
+  .grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));}
+  .card{
+    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+    padding:22px;
+  }
+  .card h3{font-size:1.05rem;color:var(--cyan);}
+  .card p{color:var(--muted);font-size:.92rem;margin:0;}
+  .tag{
+    display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.7rem;
+    background:rgba(255,107,107,0.12);color:var(--coral);border:1px solid rgba(255,107,107,0.3);
+    border-radius:999px;padding:3px 10px;margin-bottom:10px;letter-spacing:.05em;
+  }
+  .tag.safe{background:rgba(79,209,197,0.12);color:var(--cyan);border-color:rgba(79,209,197,0.3);}
+
+  /* Email inspector (signature element) */
+  .inspector{
+    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .inspector-hint{
+    text-align:center;color:var(--muted);font-size:.85rem;padding:10px;
+    background:var(--panel-soft);border-bottom:1px solid var(--border);
+  }
+  .email-frame{padding:0;}
+  .email-bar{
+    display:flex;gap:8px;padding:10px 16px;background:#0F2640;border-bottom:1px solid var(--border);
+  }
+  .email-bar span{width:11px;height:11px;border-radius:50%;}
+  .email-bar .r{background:#FF6B6B;}.email-bar .y{background:#FFD166;}.email-bar .g{background:#4FD1C5;}
+  .email-body{padding:24px;font-family:'JetBrains Mono',monospace;font-size:.85rem;}
+  .email-row{margin-bottom:6px;color:var(--muted);}
+  .email-row b{color:var(--sand);font-family:'Inter',sans-serif;font-weight:600;}
+  .hotspot{
+    position:relative;cursor:help;border-bottom:1px dashed var(--coral);
+    transition:.15s;
+  }
+  .hotspot:hover{background:rgba(255,107,107,0.15);}
+  .hotspot .tip{
+    display:none;position:absolute;left:0;top:calc(100% + 8px);z-index:20;
+    width:min(280px,80vw);background:var(--bg);border:1px solid var(--coral);
+    border-radius:10px;padding:10px 12px;color:var(--sand);font-family:'Inter',sans-serif;
+    font-size:.8rem;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.4);
+  }
+  .hotspot:hover .tip{display:block;}
+  .email-msg{margin-top:18px;padding-top:18px;border-top:1px dashed var(--border);color:var(--sand);font-family:'Inter',sans-serif;font-size:.95rem;line-height:1.7;}
+  .btn-fake{
+    display:inline-block;margin-top:14px;background:var(--coral);color:#0B1E33;
+    font-weight:700;font-family:'Inter',sans-serif;padding:10px 22px;border-radius:8px;
+    font-size:.9rem;
+  }
+  .legend{display:flex;gap:16px;flex-wrap:wrap;padding:14px 24px;background:var(--panel-soft);border-top:1px solid var(--border);font-size:.8rem;color:var(--muted);}
+  .legend .dotline{display:flex;align-items:center;gap:6px;}
+  .legend .swatch{width:12px;height:12px;border-radius:3px;border:1px dashed var(--coral);}
+
+  /* Tactics list */
+  .tactic{display:flex;gap:18px;padding:18px 0;border-bottom:1px solid var(--border);}
+  .tactic:last-child{border-bottom:none;}
+  .tactic .icon{
+    flex:0 0 44px;height:44px;border-radius:10px;background:var(--panel-soft);
+    display:flex;align-items:center;justify-content:center;font-size:1.3rem;border:1px solid var(--border);
+  }
+  .tactic h4{margin-bottom:4px;font-size:1rem;}
+  .tactic p{color:var(--muted);margin:0;font-size:.92rem;}
+
+  /* Checklist */
+  .checklist{list-style:none;margin:0;padding:0;display:grid;gap:12px;}
+  .checklist li{
+    display:flex;gap:12px;align-items:flex-start;background:var(--panel);
+    border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:.92rem;
+  }
+  .checklist li::before{content:"✓";color:var(--cyan);font-weight:700;flex:0 0 auto;
+    background:rgba(79,209,197,0.12);border-radius:50%;width:22px;height:22px;
+    display:flex;align-items:center;justify-content:center;font-size:.8rem;}
+
+  /* Quiz */
+  .quiz-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:18px;}
+  .quiz-q{font-weight:600;margin-bottom:14px;font-size:1rem;}
+  .quiz-options{display:grid;gap:10px;}
+  .quiz-option{
+    display:block;width:100%;text-align:left;background:var(--panel-soft);
+    border:1px solid var(--border);color:var(--sand);border-radius:8px;
+    padding:12px 14px;cursor:pointer;font-family:'Inter',sans-serif;font-size:.92rem;
+    transition:.15s;
+  }
+  .quiz-option:hover{border-color:var(--cyan);}
+  .quiz-option.correct{background:rgba(79,209,197,0.15);border-color:var(--cyan);}
+  .quiz-option.incorrect{background:rgba(255,107,107,0.15);border-color:var(--coral);}
+  .quiz-option:disabled{cursor:default;}
+  .quiz-feedback{margin-top:12px;font-size:.88rem;color:var(--muted);display:none;}
+  .quiz-feedback.show{display:block;}
+
+  .score-banner{
+    position:sticky;bottom:18px;margin-top:24px;background:var(--bg);
+    border:1px solid var(--cyan);border-radius:var(--radius);padding:16px 22px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    box-shadow:0 8px 30px rgba(0,0,0,.5);
+  }
+  .score-banner .label{color:var(--muted);font-size:.85rem;}
+  .score-banner .value{font-family:'Space Grotesk',sans-serif;font-size:1.4rem;color:var(--cyan);font-weight:700;}
+  .reset-btn{
+    background:transparent;border:1px solid var(--muted);color:var(--muted);
+    border-radius:8px;padding:8px 16px;font-size:.85rem;cursor:pointer;font-family:'Inter',sans-serif;
+  }
+  .reset-btn:hover{border-color:var(--coral);color:var(--coral);}
+
+  footer{padding:40px 0;text-align:center;color:var(--muted);font-size:.85rem;}
+
+  @media (max-width:640px){
+    .topnav nav{display:none;}
+    .hero{padding:64px 0 40px;}
+    section{padding:48px 0;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topnav">
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span> Phishing Awareness Training</div>
+    <nav>
+      <a href="#recognize">Recognize</a>
+      <a href="#inspector">Inspector</a>
+      <a href="#social-engineering">Tactics</a>
+      <a href="#best-practices">Best Practices</a>
+      <a href="#examples">Real Cases</a>
+      <a href="#quiz">Quiz</a>
+    </nav>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Security Awareness Module · 01</div>
+    <h1>Spot the bait before you take it.</h1>
+    <p class="lead">Phishing is the #1 way attackers break into organizations — not by hacking systems, but by tricking people. This module teaches you to recognize phishing emails, fake websites, and the social engineering tricks behind them, with hands-on examples and a scored quiz at the end.</p>
+    <div class="hero-stats">
+      <div><div class="num">90%+</div><div class="lbl">of breaches start with a phishing email</div></div>
+      <div><div class="num">3 sec</div><div class="lbl">average time before someone clicks a link</div></div>
+      <div><div class="num">6</div><div class="lbl">red flags you'll learn to spot instantly</div></div>
+    </div>
+  </div>
+</header>
+
+<section id="recognize">
+  <div class="wrap">
+    <div class="section-head"><span class="num">01</span><h2>What is phishing?</h2></div>
+    <p class="section-sub">Phishing is a scam where an attacker pretends to be a trusted person, brand, or system to trick you into clicking a malicious link, downloading malware, or handing over credentials, money, or sensitive data.</p>
+    <div class="grid grid-3">
+      <div class="card">
+        <span class="tag">Email Phishing</span>
+        <h3>Mass &amp; targeted emails</h3>
+        <p>Fake invoices, password reset alerts, HR notices, or shipping updates sent to thousands — or crafted specifically for you (spear phishing).</p>
+      </div>
+      <div class="card">
+        <span class="tag">Fake Websites</span>
+        <h3>Lookalike login pages</h3>
+        <p>Pixel-perfect copies of real login pages hosted on deceptive domains, designed purely to harvest your username and password.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Smishing &amp; Vishing</span>
+        <h3>SMS &amp; phone calls</h3>
+        <p>"Your package couldn't be delivered" texts, or callers impersonating IT support, banks, or government agencies to extract information.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="inspector">
+  <div class="wrap">
+    <div class="section-head"><span class="num">02</span><h2>Anatomy of a phishing email</h2></div>
+    <p class="section-sub">Hover or tap on the highlighted parts of this sample email to see why each detail is a red flag.</p>
+
+    <div class="inspector">
+      <div class="inspector-hint">👆 Hover (or tap) the dashed underlines below</div>
+      <div class="email-frame">
+        <div class="email-bar"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <div class="email-body">
+          <div class="email-row"><b>From:</b>
+            <span class="hotspot">"Microsoft Account Team" &lt;security-alert@micros0ft-support.com&gt;
+              <span class="tip"><b>Red flag — Spoofed domain:</b> "micros0ft" uses a zero instead of "o" and isn't a real Microsoft domain. Always check the actual domain after the @, not just the display name.</span>
+            </span>
+          </div>
+          <div class="email-row"><b>To:</b> you@yourcompany.com</div>
+          <div class="email-row"><b>Subject:</b>
+            <span class="hotspot">URGENT: Your account will be suspended in 24 hours!!
+              <span class="tip"><b>Red flag — Urgency &amp; pressure:</b> Attackers create artificial deadlines so you act fast and skip careful thinking.</span>
+            </span>
+          </div>
+          <div class="email-msg">
+            <span class="hotspot">Dear Valued Customer,
+              <span class="tip"><b>Red flag — Generic greeting:</b> Legitimate companies usually use your real name. "Valued Customer" suggests a mass blast.</span>
+            </span><br><br>
+            We detected unusual sign-in activity on your account. To avoid permanent suspension, you must
+            <span class="hotspot">verify your identity immediately by clicking the link below
+              <span class="tip"><b>Red flag — Urgent call to action:</b> Real security teams rarely demand instant action via email links.</span>
+            </span>.<br><br>
+            <span class="hotspot mono" style="color:var(--cyan);">https://account-verify.micros0ft-support.com/login
+              <span class="tip"><b>Red flag — Suspicious link:</b> The visible link doesn't match Microsoft's real domain (login.microsoftonline.com). Hover any link to preview the real destination before clicking.</span>
+            </span><br><br>
+            <span class="hotspot">If you do not verify within 24 hours, your account and all associated files will be permanently deleted.
+              <span class="tip"><b>Red flag — Fear &amp; consequence threats:</b> Threatening loss of data or access is a classic pressure tactic.</span>
+            </span><br><br>
+            Thank you,<br>
+            <span class="hotspot">The Microsoft Account Team
+              <span class="tip"><b>Red flag — Vague signature:</b> No real name, job title, or direct contact — just a generic department name.</span>
+            </span>
+            <br><br>
+            <a class="btn-fake hotspot">Verify My Account
+              <span class="tip"><b>Red flag — Fake button:</b> Clicking would lead to a credential-harvesting page, not Microsoft.</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="legend">
+        <div class="dotline"><span class="swatch"></span> Dashed underline = hover for explanation</div>
+        <div class="dotline">6 red flags found in this single email</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="social-engineering">
+  <div class="wrap">
+    <div class="section-head"><span class="num">03</span><h2>Social engineering tactics</h2></div>
+    <p class="section-sub">Phishing works because it exploits human psychology, not just technical flaws. Here are the tactics attackers rely on most.</p>
+    <div class="tactic">
+      <div class="icon">⏱️</div>
+      <div><h4>Urgency &amp; scarcity</h4><p>"Act within 24 hours or lose access" — pressure short-circuits careful thinking and pushes you to react instead of verify.</p></div>
+    </div>
+    <div class="tactic">
+      <div class="icon">🏢</div>
+      <div><h4>Authority impersonation</h4><p>Messages pretending to be from your CEO, IT department, bank, or a government agency — people are conditioned not to question authority.</p></div>
+    </div>
+    <div class="tactic">
+      <div class="icon">🎯</div>
+      <div><h4>Pretexting</h4><p>The attacker invents a believable scenario (e.g., "I'm from IT, we need to verify your password to fix an outage") to justify an unusual request.</p></div>
+    </div>
+    <div class="tactic">
+      <div class="icon">🎁</div>
+      <div><h4>Too-good-to-be-true offers</h4><p>Prize winnings, refunds, free gift cards — designed to trigger excitement that overrides suspicion.</p></div>
+    </div>
+    <div class="tactic">
+      <div class="icon">👥</div>
+      <div><h4>Familiarity &amp; trust exploitation</h4><p>Spoofing a colleague, friend, or known brand so the request feels like it's coming from someone you already trust.</p></div>
+    </div>
+    <div class="tactic">
+      <div class="icon">🪤</div>
+      <div><h4>Baiting with curiosity</h4><p>"See who viewed your profile" or "Your photo was shared" — curiosity drives the click more than logic does.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="best-practices">
+  <div class="wrap">
+    <div class="section-head"><span class="num">04</span><h2>Best practices to stay safe</h2></div>
+    <p class="section-sub">A short checklist you can apply to every email, message, or link before you act.</p>
+    <ul class="checklist">
+      <li>Check the sender's full email address, not just the display name — look for misspellings, extra characters, or wrong domains.</li>
+      <li>Hover over links (don't click) to preview the real destination URL before opening it.</li>
+      <li>Be suspicious of urgency, threats, or "act now" language — pause and verify through a separate, known channel.</li>
+      <li>Never enter passwords or personal data on a page reached via an email link — go to the site directly by typing the URL yourself.</li>
+      <li>Look for HTTPS and a valid certificate, but remember HTTPS alone does NOT mean a site is legitimate.</li>
+      <li>Enable multi-factor authentication (MFA) everywhere possible — it stops most stolen-password attacks.</li>
+      <li>Verify unexpected requests for money, gift cards, or sensitive data with a quick phone call or in-person check.</li>
+      <li>Report suspicious emails to your IT/security team instead of deleting them — your report can protect others.</li>
+      <li>Keep software, browsers, and antivirus tools updated to catch known malicious sites and attachments.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="examples">
+  <div class="wrap">
+    <div class="section-head"><span class="num">05</span><h2>Real-world examples</h2></div>
+    <p class="section-sub">Well-documented incidents that show how costly phishing can be — even for large, security-conscious organizations.</p>
+    <div class="grid grid-2">
+      <div class="card">
+        <span class="tag">Business Email Compromise</span>
+        <h3>Fake invoice scam (2013–2015)</h3>
+        <p>A scammer impersonated a hardware supplier and sent fraudulent invoices to two major tech companies, resulting in over $100 million in fraudulent transfers before being caught.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Credential Phishing</span>
+        <h3>Google Docs worm (2017)</h3>
+        <p>A fake "Google Docs" app sent emails inviting users to view a shared document; clicking granted the attacker access to the victim's contacts and Gmail account, and the message self-propagated to their contacts.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Spear Phishing</span>
+        <h3>Targeted executive scams</h3>
+        <p>Attackers research a specific employee (often in finance) and send a message that appears to come from their CEO, requesting an urgent wire transfer or gift card purchase — commonly called "CEO fraud."</p>
+      </div>
+      <div class="card">
+        <span class="tag">Smishing</span>
+        <h3>Fake delivery text messages</h3>
+        <p>Texts claiming a parcel "couldn't be delivered" link to a fake courier site asking for a small redelivery fee and full card details — widely reported across postal and courier brands.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="quiz">
+  <div class="wrap">
+    <div class="section-head"><span class="num">06</span><h2>Test your knowledge</h2></div>
+    <p class="section-sub">Answer all 5 questions. Your score updates instantly — try to get a perfect 5/5.</p>
+
+    <div id="quiz-container"></div>
+
+    <div class="score-banner">
+      <div><div class="label">Your score</div><div class="value" id="score-display">0 / 5</div></div>
+      <button class="reset-btn" id="reset-quiz">Reset quiz</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Phishing Awareness Training Module · Built for internship cybersecurity training · Stay sharp, stay safe.
+</footer>
+
+<script>
+  const quizData = [
+    {
+      q: "1. You receive an email from 'support@paypa1.com' asking you to confirm your password. What should you do first?",
+      options: [
+        "Click the link and enter your password to be safe",
+        "Check the domain spelling — 'paypa1.com' is not PayPal's real domain",
+        "Reply to the email asking if it's real",
+        "Forward it to a friend for a second opinion"
+      ],
+      correct: 1,
+      feedback: "The domain uses the number '1' instead of the letter 'l' — a classic lookalike domain trick. Never act on the email; go to the real site directly."
+    },
+    {
+      q: "2. An email says 'Your account will be deleted in 1 hour unless you verify now!' What tactic is this?",
+      options: [
+        "Authority impersonation",
+        "Urgency / fear-based pressure",
+        "Curiosity baiting",
+        "Pretexting"
+      ],
+      correct: 1,
+      feedback: "Tight deadlines and threats of loss are designed to make you act before you think — a hallmark urgency tactic."
+    },
+    {
+      q: "3. What's the safest way to check where a link in an email actually leads?",
+      options: [
+        "Click it quickly and close the tab if it looks wrong",
+        "Hover over the link to preview the real URL without clicking",
+        "Trust it if the email looks professional",
+        "Check if the email has a company logo"
+      ],
+      correct: 1,
+      feedback: "Hovering (on desktop) or long-pressing (on mobile) shows the real destination URL before you commit to opening it."
+    },
+    {
+      q: "4. Your 'CEO' emails you from a personal Gmail address urgently asking you to buy gift cards. This is most likely:",
+      options: [
+        "A normal request — CEOs sometimes use personal email",
+        "CEO fraud / spear phishing using authority and urgency",
+        "A test from the IT department",
+        "Spam that can be ignored, no action needed"
+      ],
+      correct: 1,
+      feedback: "Unexpected urgent financial requests from 'executives' via personal email are a textbook CEO fraud / BEC attack. Verify by phone through a known number."
+    },
+    {
+      q: "5. A website has 'https://' and a padlock icon. What does this tell you?",
+      options: [
+        "The site is 100% safe and legitimate",
+        "The connection is encrypted, but the site could still be a fake/phishing page",
+        "It's officially verified by your bank",
+        "It cannot contain malware"
+      ],
+      correct: 1,
+      feedback: "HTTPS only means data is encrypted in transit — attackers can get certificates for fake sites too. Always check the domain itself, not just the padlock."
+    }
+  ];
+
+  const container = document.getElementById('quiz-container');
+  const scoreDisplay = document.getElementById('score-display');
+  let score = 0;
+  let answered = new Array(quizData.length).fill(false);
+
+  function render() {
+    container.innerHTML = '';
+    quizData.forEach((item, qi) => {
+      const card = document.createElement('div');
+      card.className = 'quiz-card';
+
+      const q = document.createElement('div');
+      q.className = 'quiz-q';
+      q.textContent = item.q;
+      card.appendChild(q);
+
+      const opts = document.createElement('div');
+      opts.className = 'quiz-options';
+
+      const feedback = document.createElement('div');
+      feedback.className = 'quiz-feedback';
+      feedback.textContent = item.feedback;
+
+      item.options.forEach((opt, oi) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          if (answered[qi]) return;
+          answered[qi] = true;
+          const buttons = opts.querySelectorAll('.quiz-option');
+          buttons.forEach((b, bi) => {
+            b.disabled = true;
+            if (bi === item.correct) b.classList.add('correct');
+            else if (bi === oi) b.classList.add('incorrect');
+          });
+          if (oi === item.correct) score++;
+          scoreDisplay.textContent = score + ' / ' + quizData.length;
+          feedback.classList.add('show');
+        });
+        opts.appendChild(btn);
+      });
+
+      card.appendChild(opts);
+      card.appendChild(feedback);
+      container.appendChild(card);
+    });
+  }
+
+  document.getElementById('reset-quiz').addEventListener('click', () => {
+    score = 0;
+    answered = new Array(quizData.length).fill(false);
+    scoreDisplay.textContent = '0 / ' + quizData.length;
+    render();
+  });
+
+  render();
+</script>
+
+</body>
+</html>
